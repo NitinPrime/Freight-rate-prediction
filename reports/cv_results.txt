@@ -1,0 +1,27 @@
+      stage2    fold     MAE   MAPE  MAE_clean  MAPE_clean  RMSE_clean
+        none 2025-07 109.076  4.611     57.296       2.394      84.357
+        none 2025-09 102.283  4.463     46.379       1.967      69.269
+       trend 2025-07 181.122  7.917    130.442       5.608     176.223
+       trend 2025-09 133.261  5.850     77.906       3.279     106.041
+    seasonal 2025-07 280.746 12.305    231.530       9.954     298.605
+    seasonal 2025-09 186.635  7.944    131.925       5.631     170.386
+      market 2025-07  99.355  4.251     47.378       2.044      68.296
+      market 2025-09 142.162  6.125     86.847       3.729     116.409
+market+quote 2025-07 101.485  4.391     49.529       2.191      70.355
+market+quote 2025-09 142.503  6.142     87.189       3.747     116.521
+market+trend 2025-07 132.765  5.767     81.359       3.480     113.477
+market+trend 2025-09 101.520  4.445     45.634       1.957      69.153
+
+Mean over folds:
+                  MAE    MAPE  MAE_clean  MAPE_clean  RMSE_clean
+stage2                                                          
+none          105.680   4.537     51.838       2.181      76.813
+market+trend  117.143   5.106     63.496       2.718      91.315
+market        120.759   5.188     67.113       2.886      92.352
+market+quote  121.994   5.266     68.359       2.969      93.438
+trend         157.191   6.883    104.174       4.443     141.132
+seasonal      233.690  10.125    181.727       7.793     234.496
+
+City holdout: held=['Albany', 'Bakersfield', 'Chattanooga', 'Dallas', 'Lubbock', 'New York', 'Salt Lake City', 'Syracuse'] train=36842 test=11158
+  none: all={'MAE': 132.7, 'MAPE': 5.29, 'RMSE': 638.2} clean={'MAE': 80.98, 'MAPE': 3.08, 'RMSE': 116.18}
+  market: all={'MAE': 116.32, 'MAPE': 4.7, 'RMSE': 634.65} clean={'MAE': 64.38, 'MAPE': 2.48, 'RMSE': 93.27}

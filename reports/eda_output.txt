@@ -1,0 +1,215 @@
+﻿
+======== 1. Schema ========
+
+[train_test] shape=(48000, 14)
+load_id                 object
+pickup                  object
+delivery                object
+pickup_lat             float64
+pickup_lon             float64
+delivery_lat           float64
+delivery_lon           float64
+distance               float64
+equipment               object
+weight                 float64
+date            datetime64[ns]
+market_index           float64
+quote_signal           float64
+posted_rate            float64
+
+[validation] shape=(12000, 13)
+load_id                 object
+pickup                  object
+delivery                object
+pickup_lat             float64
+pickup_lon             float64
+delivery_lat           float64
+delivery_lon           float64
+distance               float64
+equipment               object
+weight                 float64
+date            datetime64[ns]
+market_index           float64
+quote_signal           float64
+
+[template] shape=(12000, 2)
+load_id            object
+predicted_rate    float64
+
+[december] shape=(31, 7)
+pickup                    object
+delivery                  object
+distance                   int64
+equipment                 object
+weight                     int64
+date              datetime64[ns]
+predicted_rate           float64
+
+In train, not in validation: {'posted_rate'}
+In validation, not in december: ['delivery_lat', 'delivery_lon', 'load_id', 'market_index', 'pickup_lat', 'pickup_lon', 'quote_signal']
+Template ids == validation ids: True | same order: True
+
+======== 2. Target distribution ========
+count    48000.00
+mean      2373.98
+std       1486.49
+min         57.22
+1%         327.17
+5%         599.74
+25%       1251.55
+50%       2030.76
+75%       3330.75
+95%       4953.77
+99%       5972.83
+max      25533.00
+zeros: 0 negatives: 0 nulls: 0
+skew raw: 1.90 | skew log1p: -0.49
+rate/mile: count    48000.000
+mean         2.215
+std          0.584
+min          0.334
+1%           1.674
+50%          2.145
+99%          3.177
+max         14.125
+rate/mile by equipment:
+ equipment
+Dry Van    2.046
+Flatbed    2.220
+Reefer     2.312
+
+======== 3. Dates, missing, duplicates ========
+train: 2025-01-01 -> 2025-10-31 (304 days)
+validation: 2025-11-01 -> 2025-12-31 (61 days)
+december: 2025-12-01 -> 2025-12-31 (31 days)
+train rows/month:
+ date
+2025-01    4918
+2025-02    4337
+2025-03    5036
+2025-04    4819
+2025-05    4913
+2025-06    4783
+2025-07    4912
+2025-08    4759
+2025-09    4670
+2025-10    4853
+Freq: M
+missing train:
+ weight          300
+market_index    374
+missing validation:
+ weight          165
+market_index    249
+dup load_id train/val: 0 0
+dup feature rows train: 0 | full-row dups: 0
+train/val load_id overlap: 0
+train/val feature-row overlap: 0
+numeric describe (train):
+        distance    weight  market_index  quote_signal
+count  48000.00  47700.00      47626.00      48000.00
+mean    1135.86  31028.84          1.08          2.06
+std      728.56   9391.44          0.17          0.29
+min       70.00 -47500.00          0.68          0.69
+25%      550.40  25800.00          0.95          1.89
+50%      953.30  31436.50          1.06          2.06
+75%     1645.52  37018.00          1.22          2.22
+max     3439.80  47500.00          1.47          3.61
+numeric describe (validation):
+        distance    weight  market_index  quote_signal
+count  12000.00  11835.00      11751.00      12000.00
+mean    1141.77  30506.64          0.93          2.05
+std      732.33  10572.59          0.07          0.22
+min       70.00 -47500.00          0.72          1.23
+25%      556.10  25493.00          0.86          1.90
+50%      953.60  31193.00          0.92          2.05
+75%     1670.50  36843.50          0.99          2.20
+max     3325.70  47500.00          1.10          2.90
+nonpositive distance/weight train: 0 292
+
+======== 4. Categories: unseen levels ========
+pickup: train=64 val unseen=['Allentown', 'Charlotte', 'Chicago', 'Jackson', 'Knoxville', 'Laredo', 'Norfolk', 'San Diego'] dec unseen=[]
+delivery: train=64 val unseen=['Allentown', 'Charlotte', 'Chicago', 'Jackson', 'Knoxville', 'Laredo', 'Norfolk', 'San Diego'] dec unseen=[]
+equipment: train=3 val unseen=[] dec unseen=[]
+equipment counts train:
+ equipment
+Dry Van    27202
+Reefer     12045
+Flatbed     8753
+lanes: train=4014 val=4214 val lanes unseen=736 | val rows on unseen lanes=1461
+Dec lane rows in train (any equip): 32 | Dry Van: 21
+Dec lane in validation: 12
+
+======== 5. Leakage / consistency checks ========
+pickup coords unique per city (train): [1, 1]
+distance unique per lane (std of distance within lane, median): 15.936373489599214
+Corr with target:
+ distance        0.909
+weight          0.035
+market_index    0.034
+quote_signal   -0.040
+corr(quote_signal, target/dist): 0.049 | corr(market_index, rpm): 0.083
+corr(quote_signal, market_index): -0.068
+quote_signal by month (mean):
+ date
+2025-01    2.068
+2025-02    2.097
+2025-03    2.180
+2025-04    1.963
+2025-05    1.913
+2025-06    2.296
+2025-07    1.923
+2025-08    2.052
+2025-09    2.200
+2025-10    1.943
+Freq: M
+market_index by month (train mean):
+ date
+2025-01    0.927
+2025-02    0.996
+2025-03    1.073
+2025-04    1.208
+2025-05    1.301
+2025-06    1.280
+2025-07    1.201
+2025-08    0.981
+2025-09    0.893
+2025-10    0.958
+Freq: M
+validation market_index/quote by month:
+          market_index  quote_signal
+date                               
+2025-11         0.919         2.055
+2025-12         0.935         2.048
+rate/mile by month (median):
+ date
+2025-01    2.029
+2025-02    2.061
+2025-03    2.139
+2025-04    2.147
+2025-05    2.190
+2025-06    2.248
+2025-07    2.187
+2025-08    2.121
+2025-09    2.160
+2025-10    2.164
+Freq: M
+rate/mile by day-of-week (median):
+ date
+0    2.126
+1    2.139
+2    2.163
+3    2.171
+4    2.157
+5    2.132
+6    2.127
+pickup lat/lon sanity (US lon range): -121.69849 -69.5 lat: 28.35765 44.30296
+
+======== 6. December input ========
+pickup        1
+delivery      1
+distance      1
+equipment     1
+weight        1
+date         31
+NOTE: december inputs have no market_index / quote_signal, so the December model uses date-free stage-1 features only.

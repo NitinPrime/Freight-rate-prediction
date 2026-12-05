@@ -1,0 +1,7 @@
+.venv/
+venv/
+data/*
+!data/december_chart_inputs.csv
+models/
+__pycache__/
+*.pyc
